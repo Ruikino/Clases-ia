@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador de Árbol de Decisión: Manzanas y Plátanos</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 { color: #1a237e; }
+        .controls {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        select {
+            font-size: 16px;
+            padding: 8px;
+            margin: 0 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .prediction-box {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-top: 20px;
+            min-height: 35px;
+        }
+        /* Estilos del SVG de D3 */
+        svg {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .node circle {
+            fill: #fff;
+            stroke: #42a5f5;
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+        .node text {
+            font: 14px sans-serif;
+            font-weight: bold;
+        }
+        .link {
+            fill: none;
+            stroke: #ccc;
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+        .link-label {
+            font: 12px sans-serif;
+            fill: #555;
+            font-weight: bold;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>El Cerebro del Robot: Árbol de Decisión 🤖</h1>
+    
+    <div class="controls">
+        <label for="shape"><strong>1. Forma:</strong></label>
+        <select id="shape" onchange="actualizarArbol()">
+            <option value="ninguna">-- Selecciona --</option>
+            <option value="alargada">Alargada y curva</option>
+            <option value="redonda">Redonda</option>
+            <option value="otra">Otra forma</option>
+        </select>
+
+        <label for="color"><strong>2. Color:</strong></label>
+        <select id="color" onchange="actualizarArbol()">
+            <option value="ninguno">-- Selecciona --</option>
+            <option value="rojo">Rojo</option>
+            <option value="amarillo">Amarillo</option>
+            <option value="otro">Otro color</option>
+        </select>
+    </div>
+
+    <div id="tree-container"></div>
+    
+    <div class="prediction-box" id="prediction">¿Qué fruta es? Selecciona las características arriba.</div>
+
+    <script>
+        // 1. DEFINIR LA ESTRUCTURA DEL ÁRBOL (DATA-DRIVEN)
+        // Cada nodo con 'children' es una decisión. 
+        // El primer hijo (índice 0) es para el caso 'SÍ' (rule devuelve true).
+        // El segundo hijo (índice 1) es para el caso 'NO' (rule devuelve false).
+        const treeData = {
+            name: "¿Es alargada y curva?", 
+            id: "node-root",
+            rule: (s) => s.shape === "alargada",
+            children: [
+                { name: "Plátano 🍌", id: "node-platano", linkText: "SÍ", resultColor: "#fbc02d" },
+                { 
+                    name: "¿Es roja y redonda?", 
+                    id: "node-color", 
+                    linkText: "NO",
+                    rule: (s) => s.shape === "redonda" && s.color === "rojo",
+                    children: [
+                        { name: "Manzana 🍎", id: "node-manzana", linkText: "SÍ", resultColor: "#d32f2f" },
+                        { name: "Otra Fruta ❓", id: "node-otra", linkText: "NO", resultColor: "#757575" }
+                    ]
+                }
+            ]
+        };
+
+        // 2. CONFIGURAR EL LIENZO DE D3
+        const margin = {top: 50, right: 90, bottom: 50, left: 90},
+              width = 800 - margin.left - margin.right,
+              height = 400 - margin.top - margin.bottom;
+
+        const svg = d3.select("#tree-container").append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+          .append("g")
+            .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        const treemap = d3.tree().size([width, height]);
+        let root = d3.hierarchy(treeData, d => d.children);
+        root = treemap(root);
+
+        // 3. DIBUJAR LOS ENLACES (LÍNEAS)
+        const link = svg.selectAll(".link")
+            .data(root.descendants().slice(1))
+            .enter().append("path")
+            .attr("class", "link")
+            .attr("id", d => "link-" + d.data.id) 
+            .attr("d", d => {
+               return "M" + d.x + "," + d.y
+                 + "C" + d.x + "," + (d.y + d.parent.y) / 2
+                 + " " + d.parent.x + "," +  (d.y + d.parent.y) / 2
+                 + " " + d.parent.x + "," + d.parent.y;
+            });
+
+        // Textos de los enlaces (SÍ / NO)
+        svg.selectAll(".link-label")
+            .data(root.descendants().slice(1))
+            .enter().append("text")
+            .attr("class", "link-label")
+            .attr("x", d => (d.x + d.parent.x) / 2)
+            .attr("y", d => (d.y + d.parent.y) / 2)
+            .attr("dy", "-5px")
+            .attr("text-anchor", "middle")
+            .text(d => d.data.linkText);
+
+        // 4. DIBUJAR LOS NODOS (CÍRCULOS Y TEXTO)
+        const node = svg.selectAll(".node")
+            .data(root.descendants())
+            .enter().append("g")
+            .attr("class", "node")
+            .attr("id", d => d.data.id) 
+            .attr("transform", d => "translate(" + d.x + "," + d.y + ")");
+
+        node.append("circle")
+            .attr("r", 15);
+
+        node.append("text")
+            .attr("dy", d => d.children ? "-20px" : "25px")
+            .attr("text-anchor", "middle")
+            .text(d => d.data.name);
+
+        // 5. FUNCIÓN DE LÓGICA (EL CEREBRO DEL ROBOT - REFACTORIZADO)
+        function actualizarArbol() {
+            const shape = document.getElementById("shape").value;
+            const color = document.getElementById("color").value;
+            const predictionText = document.getElementById("prediction");
+            const selections = { shape, color };
+
+            // Resetear todos los colores a su estado original
+            d3.selectAll(".node circle").style("fill", "#fff").style("stroke", "#42a5f5");
+            d3.selectAll(".link").style("stroke", "#ccc").style("stroke-width", "3px");
+
+            if (shape === "ninguna" || color === "ninguno") {
+                predictionText.innerText = "Sigue seleccionando características...";
+                predictionText.style.color = "#333";
+                return;
+            }
+
+            let activeNodes = [];
+            let activeLinks = [];
+            let currentNode = treeData;
+
+            // Recorrido recursivo del árbol basado en las reglas
+            while (currentNode) {
+                activeNodes.push(currentNode.id);
+                
+                if (currentNode.children) {
+                    const result = currentNode.rule(selections);
+                    // Si true (SÍ), primer hijo. Si false (NO), segundo hijo.
+                    const nextNode = result ? currentNode.children[0] : currentNode.children[1];
+                    activeLinks.push("link-" + nextNode.id);
+                    currentNode = nextNode;
+                } else {
+                    // Es un nodo hoja (predicción final)
+                    predictionText.innerText = "¡Ding, ding! Predicción: ¡" + currentNode.name + "!";
+                    predictionText.style.color = currentNode.resultColor || "#333";
+                    break;
+                }
+            }
+
+            // Iluminar el camino recorrido con transiciones suaves
+            activeNodes.forEach(id => {
+                d3.select("#" + id + " circle")
+                  .transition().duration(300)
+                  .style("fill", "#c8e6c9")
+                  .style("stroke", "#2e7d32");
+            });
+
+            activeLinks.forEach(id => {
+                d3.select("#" + id)
+                  .transition().duration(300)
+                  .style("stroke", "#4caf50")
+                  .style("stroke-width", "6px");
+            });
+        }
+    </script>
+</body>
+</html>

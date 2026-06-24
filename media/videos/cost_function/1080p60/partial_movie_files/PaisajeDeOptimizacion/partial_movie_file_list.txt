@@ -1,0 +1,13 @@
+# This file is used internally by FFMPEG.
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/3977891868_2317190065_223132457.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_3067042393_2112768681.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_967306062_952766064.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_4071516364_2445323517.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_2340857728_3741332860.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_4249682336_2464014719.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_2554036351_3117498568.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_173553925_862367383.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_158701781_2096023312.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_2341082278_1994616387.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_2889616394_646968086.mp4'
+file 'file:/Users/ini/Documents/Clases_IA/media/videos/cost_function/1080p60/partial_movie_files/PaisajeDeOptimizacion/2852726489_4166842112_3800749757.mp4'

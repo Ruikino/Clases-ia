@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Regresión Lineal - Robot Granjero</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 { font-size: 24px; color: #2c3e50; }
+        .equation {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 15px 0;
+            padding: 10px;
+            background: #fdf0ed;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        canvas {
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            background-color: #fff;
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        label { font-weight: bold; margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+        .value-display { font-weight: bold; color: #2980b9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Simulador del Robot Granjero 🍎</h1>
+    <div class="equation" id="equation-display">y = 2.0x + 0.0</div>
+
+    <canvas id="graphCanvas" width="400" height="400"></canvas>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="w-slider">
+                Inclinación (w) - Kilos por día de sol: <span class="value-display" id="w-val">2.0</span>
+            </label>
+            <input type="range" id="w-slider" min="0" max="5" step="0.1" value="2">
+        </div>
+        
+        <div class="control-group">
+            <label for="b-slider">
+                Punto de inicio (b) - Fruta guardada: <span class="value-display" id="b-val">0.0</span>
+            </label>
+            <input type="range" id="b-slider" min="-5" max="20" step="1" value="0">
+        </div>
+    </div>
+</div>
+
+<script>
+    // Configuración inicial del Canvas (El "cuaderno" del robot)
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Controles HTML
+    const wSlider = document.getElementById('w-slider');
+    const bSlider = document.getElementById('b-slider');
+    const wVal = document.getElementById('w-val');
+    const bVal = document.getElementById('b-val');
+    const eqDisplay = document.getElementById('equation-display');
+
+    // Dimensiones y escalas de la gráfica
+    const width = canvas.width;
+    const height = canvas.height;
+    const margin = 30;
+    
+    // Rango de los ejes (Días de sol de 0 a 10, Kilos de fruta de -10 a 60)
+    const xMin = 0, xMax = 10;
+    const yMin = -10, yMax = 60;
+
+    // Funciones matemáticas para traducir números a píxeles en la pantalla
+    function getPixX(x) {
+        return margin + ((x - xMin) / (xMax - xMin)) * (width - margin * 2);
+    }
+    function getPixY(y) {
+        return (height - margin) - ((y - yMin) / (yMax - yMin)) * (height - margin * 2);
+    }
+
+    // Función principal para dibujar todo
+    function draw() {
+        const w = parseFloat(wSlider.value);
+        const b = parseFloat(bSlider.value);
+
+        // Actualizar el texto en pantalla
+        wVal.innerText = w.toFixed(1);
+        bVal.innerText = b.toFixed(1);
+        eqDisplay.innerText = `y = ${w.toFixed(1)}x + ${b.toFixed(1)}`;
+
+        // Limpiar la pizarra
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Dibujar la cuadrícula de fondo y etiquetas
+        ctx.strokeStyle = '#ecf0f1';
+        ctx.fillStyle = '#7f8c8d';
+        ctx.font = '12px Arial';
+        ctx.lineWidth = 1;
+        
+        const top = margin;
+        const bottom = height - margin;
+        const left = margin;
+        const right = width - margin;
+
+        ctx.beginPath();
+        for(let i = xMin; i <= xMax; i++) {
+            let px = getPixX(i);
+            ctx.moveTo(px, top);
+            ctx.lineTo(px, bottom);
+            // Etiquetas Eje X
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(i, px, getPixY(0) + 5);
+        }
+        for(let j = yMin; j <= yMax; j += 10) {
+            let py = getPixY(j);
+            ctx.moveTo(left, py);
+            ctx.lineTo(right, py);
+            // Etiquetas Eje Y
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(j, getPixX(0) - 5, py);
+        }
+        ctx.stroke();
+
+        // 2. Dibujar los ejes X e Y principales
+        ctx.strokeStyle = '#7f8c8d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // Eje X (Línea donde Y = 0)
+        ctx.moveTo(left, getPixY(0));
+        ctx.lineTo(right, getPixY(0));
+        // Eje Y (Línea donde X = 0)
+        ctx.moveTo(getPixX(0), top);
+        ctx.lineTo(getPixX(0), bottom);
+        ctx.stroke();
+
+        // 2b. Dibujar los puntos de datos (Los recuerdos del robot)
+        const datos = [{x: 2, y: 4}, {x: 4, y: 8}, {x: 6, y: 12}];
+        ctx.fillStyle = '#f1c40f'; // Amarillo
+        datos.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(getPixX(p.x), getPixY(p.y), 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        });
+
+        // 3. Dibujar la "Regla de madera" (La línea de regresión: y = wx + b)
+        ctx.strokeStyle = '#e74c3c'; // Color rojo
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        
+        // Punto de inicio (X = 0)
+        let yStart = (w * xMin) + b;
+        ctx.moveTo(getPixX(xMin), getPixY(yStart));
+        
+        // Punto final (X = 10)
+        let yEnd = (w * xMax) + b;
+        ctx.lineTo(getPixX(xMax), getPixY(yEnd));
+        
+        ctx.stroke();
+    }
+
+    // Escuchar cuando mueves los controles para volver a dibujar en tiempo real
+    wSlider.addEventListener('input', draw);
+    bSlider.addEventListener('input', draw);
+
+    // Dibujar por primera vez al cargar la página
+    draw();
+</script>
+
+</body>
+</html>
